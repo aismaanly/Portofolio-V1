@@ -10,10 +10,10 @@ type project = {
     techstack: string,
     category: string,
     description?: string,
-    links: {
-        visit: string,
-        code: string,
-        video: string,
+    links?: {
+        visit?: string,
+        code?: string,
+        video?: string,
         report?: string
     }
 }
@@ -44,7 +44,7 @@ type main = {
     titles: string[],
     heroImage: string,
     shortDesc: string,
-    techStackImages: string[],
+    techStackImages?: string[],
 }
 
 type about = {
@@ -58,7 +58,7 @@ type about = {
 }
 
 type social = {
-    name: string,
+    name?: string,
     icon: string,
     link: string
 }

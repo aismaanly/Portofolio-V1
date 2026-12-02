@@ -1,6 +1,6 @@
 'use client';
 import { project } from "@/types/main";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import ProjectCard from "./ProjectCard";
 import { ViewAll } from "./Projects";
@@ -10,30 +10,33 @@ interface Props {
 }
 
 const Certifications = ({ certificationsData }: Props) => {
-    const [certifications] = useState(certificationsData || []);
-    const rawCategories = Array.from(new Set(certifications.map((s) => s.category)));
-    let categories = rawCategories;
-    if (rawCategories.includes('Professional')) {
-        categories = ['Professional', ...rawCategories.filter((c) => c !== 'Professional')];
-    }
-    if (rawCategories.includes('Course')) {
-        categories = ['Course', ...categories.filter((c) => c !== 'Course')];
-    }
+    const certifications = certificationsData || [];
+
+    // Put 'Professional' first so HR immediately sees real industry & national credentials, awards, and BNSP
+    const categories = useMemo(() => {
+        const raw = Array.from(new Set(certifications.map((s) => s.category)));
+        let ordered = raw;
+        if (raw.includes('Course')) {
+            ordered = ['Course', ...ordered.filter((c) => c !== 'Course')];
+        }
+        if (raw.includes('Professional')) {
+            ordered = ['Professional', ...ordered.filter((c) => c !== 'Professional')];
+        }
+        return ordered;
+    }, [certifications]);
+
     const [category, setCategory] = useState(categories[0] || "");
-    const [filteredCertifications, setFilteredCertifications] = useState(certifications);
     const [viewAll, setViewAll] = useState(false);
+
+    const filteredCertifications = useMemo(() => {
+        if (!category) return certifications;
+        return certifications.filter((p: project) => p.category.toLowerCase() === category.toLowerCase());
+    }, [certifications, category]);
 
     const filterCertifications = (cat: string) => {
         setViewAll(false);
         setCategory(cat);
-        setFilteredCertifications(certifications.filter((p: project) => p.category.toLowerCase() === cat.toLowerCase()));
     };
-
-    useEffect(() => {
-        if (categories.length > 0) {
-            filterCertifications(categories.includes('Internship') ? 'Internship' : categories[0]);
-        }
-    }, []);
 
     return (
         <section
@@ -46,7 +49,7 @@ const Certifications = ({ certificationsData }: Props) => {
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-12 mb-8 md:mb-12">
 
                     {/* Left: strip + label + big heading */}
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
@@ -59,7 +62,7 @@ const Certifications = ({ certificationsData }: Props) => {
                                 className="block w-8 h-[2px] bg-violet-600 dark:bg-violet-400 rounded-full flex-shrink-0"
                             />
                             <span className="text-xs font-semibold tracking-[0.2em] uppercase text-violet-600 dark:text-violet-400">
-                                Certification
+                                Certifications
                             </span>
                         </div>
                         <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-black dark:text-white">
@@ -71,23 +74,24 @@ const Certifications = ({ certificationsData }: Props) => {
                     </motion.div>
 
                     {/* Right: subtitle */}
-                    <motion.p 
+                    <motion.p
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
                         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
                         className="text-sm md:text-base text-black/75 dark:text-white/75 max-w-xs md:max-w-[360px] md:text-right leading-relaxed flex-shrink-0"
                     >
-                        Professional credentials and academic accomplishments I have achieved.
+                        Professional credentials, research awards, and technical certifications I have achieved.
                     </motion.p>
                 </div>
 
                 {/* ── Category Filter Tabs ── */}
                 {categories.length > 0 && (
                     <div className="flex w-full sm:inline-flex sm:w-auto items-center p-[3px] bg-violet-100/50 dark:bg-violet-900/20 border border-violet-300 dark:border-violet-700 rounded-full mb-6 overflow-x-auto max-w-full scroll-hide">
-                        {categories.map((c: string = "", i: number) => (
+                        {categories.map((c: string = "") => (
                             <button
-                                key={i}
+                                type="button"
+                                key={c}
                                 onClick={() => filterCertifications(c)}
                                 className={`flex-1 sm:flex-initial px-5 py-1.5 text-xs font-semibold tracking-wide uppercase rounded-full whitespace-nowrap cursor-pointer transition-all duration-300 ${
                                     category.toLowerCase() === c.toLowerCase()
@@ -103,9 +107,16 @@ const Certifications = ({ certificationsData }: Props) => {
 
                 {/* ── Certifications Grid ── */}
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-7">
-                    {filteredCertifications.slice(0, viewAll ? filteredCertifications.length : 6).map((p: project, i: number) => (
-                        <ProjectCard key={i} {...p} />
-                    ))}
+                    {filteredCertifications.slice(0, viewAll ? filteredCertifications.length : 6).map((p: project, i: number) => {
+                        const visitLink = p.links?.visit?.trim();
+                        return (
+                            <ProjectCard
+                                key={`${category}-${p.name}-${i}`}
+                                {...p}
+                                onClick={visitLink ? () => window.open(visitLink, '_blank', 'noopener,noreferrer') : undefined}
+                            />
+                        );
+                    })}
                 </div>
 
                 {/* ── View All ── */}

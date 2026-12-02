@@ -4,144 +4,97 @@ import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { Link as ScrollLink } from 'react-scroll'
 import { FiSun, FiMoon } from 'react-icons/fi'
-import { CgClose, CgMenuRight } from 'react-icons/cg'
 
-// Section bg groups:
-// 'warm'  → #ece8f5 (light) / #1a1523 (dark) → about, projects, certification
-// 'cool'  → #f5f5f5 (light) / #120f16 (dark) → hero, skills, experience
-type SectionType = 'hero' | 'warm' | 'cool' | 'contact'
+const NAV_ITEMS = [
+    { id: 'about', label: 'About' },
+    { id: 'skills', label: 'Skills' },
+    { id: 'project', label: 'Projects' },
+    { id: 'experience', label: 'Experience' },
+    { id: 'certification', label: 'Certifications' },
+] as const;
 
 export default function Header({ logo }: { logo: string }) {
     const [navCollapse, setNavCollapse] = useState(true)
-    const [atContact, setAtContact] = useState(false)
     const [scrolled, setScrolled] = useState(false)
     const [activeNav, setActiveNav] = useState<string>('')
-    const [currentSection, setCurrentSection] = useState<SectionType>('hero')
-    const { theme, setTheme, resolvedTheme } = useTheme()
+    const { setTheme, resolvedTheme } = useTheme()
     const [mounted, setMounted] = useState(false)
+
+    const brandName = (logo?.split(' ')[0] || 'AISMA').toUpperCase();
 
     useEffect(() => {
         setMounted(true)
 
         const HEADER_H = 64
+        let ticking = false
 
         const updateScroll = () => {
-            // Check if contact footer is visible
-            // Since contact is a fixed parallax footer, we calculate its visibility based on the main scrollable container bottom boundary
-            let contactInView = false
+            ticking = false
             const docHeight = document.documentElement.scrollHeight
             const winHeight = window.innerHeight
-            // We are in the contact section only if we scroll to the very bottom area of the page (within 50px of the absolute bottom)
-            if (window.scrollY >= docHeight - winHeight - 50 && window.scrollY > 100) {
-                contactInView = true
-            }
-            setAtContact(contactInView)
+            const contactInView = window.scrollY >= docHeight - winHeight - 50 && window.scrollY > 100
 
             const headerMidpoint = HEADER_H / 2
-
-            // Detect all main sections
-            const aboutEl = document.getElementById('about')
-            const skillsEl = document.getElementById('skills')
-            const projectsEl = document.getElementById('project')
-            const expEl = document.getElementById('experience')
-            const certEl = document.getElementById('certification')
-
-            const getRect = (el: HTMLElement | null) => el?.getBoundingClientRect()
-
-            const aboutRect = getRect(aboutEl)
-            const skillsRect = getRect(skillsEl)
-            const projectsRect = getRect(projectsEl)
-            const expRect = getRect(expEl)
-            const certRect = getRect(certEl)
-
-            // Helper: is the header inside this section?
-            const inSection = (rect?: DOMRect) =>
-                rect && rect.top <= headerMidpoint && rect.bottom > headerMidpoint
-
-            let inHero = false
-            let detected: string = ''
+            const inSection = (id: string) => {
+                const rect = document.getElementById(id)?.getBoundingClientRect()
+                return Boolean(rect && rect.top <= headerMidpoint && rect.bottom > headerMidpoint)
+            }
 
             if (contactInView) {
-                setCurrentSection('contact')
-            } else if (inSection(certRect)) {
-                setCurrentSection('warm')
-                detected = 'certification'
-            } else if (inSection(expRect)) {
-                setCurrentSection('cool')
-                detected = 'experience'
-            } else if (inSection(projectsRect)) {
-                setCurrentSection('warm')
-                detected = 'project'
-            } else if (inSection(skillsRect)) {
-                setCurrentSection('cool')
-                detected = 'skills'
-            } else if (inSection(aboutRect)) {
-                setCurrentSection('warm')
-                detected = 'about'
-            } else if (aboutRect && aboutRect.top > HEADER_H) {
-                setCurrentSection('hero')
-                inHero = true
-            } else {
-                setCurrentSection('cool')
-            }
-
-            if (!contactInView) {
-                if (detected) {
-                    setActiveNav(detected)
-                } else if (inHero) {
-                    setActiveNav('')
-                }
-            } else {
                 setActiveNav('contact')
+            } else {
+                const matched = [...NAV_ITEMS].reverse().find((item) => inSection(item.id))
+                if (matched) {
+                    setActiveNav(matched.id)
+                } else {
+                    const aboutRect = document.getElementById('about')?.getBoundingClientRect()
+                    if (aboutRect && aboutRect.top > HEADER_H) {
+                        setActiveNav('')
+                    }
+                }
             }
 
-            // "scrolled" state — triggered as soon as user leaves the hero zone
             setScrolled(window.scrollY > 20)
         }
 
-        window.addEventListener('scroll', updateScroll, { passive: true })
-        updateScroll()
-        return () => window.removeEventListener('scroll', updateScroll)
-    }, [])
+        const onScroll = () => {
+            if (!ticking) {
+                ticking = true
+                requestAnimationFrame(updateScroll)
+            }
+        }
 
-    const navs = ['about', 'skills', 'project', 'experience', 'certification']
+        window.addEventListener('scroll', onScroll, { passive: true })
+        updateScroll()
+        return () => window.removeEventListener('scroll', onScroll)
+    }, [])
 
     const scrollToContact = () => {
         window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })
         setNavCollapse(true)
     }
 
+    const isDark = mounted && resolvedTheme === 'dark';
+
     const getHeaderClass = () => {
-        const isDark = resolvedTheme === 'dark';
-        
-        // Seamless state (no bg, no shadow, no border, no blur)
-        // when at the hero (top of page, not scrolled)
-        const isSeamless = !scrolled;
-        
-        if (isSeamless) {
-            return `bg-transparent backdrop-blur-none border-b border-transparent shadow-none text-black dark:text-white`;
+        if (!scrolled) {
+            return 'bg-transparent backdrop-blur-none border-b border-transparent shadow-none text-black dark:text-white';
         }
-        
-        // Active scrolled state (glassmorphism: bg with transparency, blur, shadow, border)
         const bgClass = isDark ? 'bg-[#120f16]/80' : 'bg-white/80';
-        
         return `${bgClass} backdrop-blur-md border-b border-black/10 dark:border-white/10 shadow-lg text-black dark:text-white`;
     }
 
-    const navHoverClass = 'hover:text-violet-600 dark:hover:text-violet-400'
-
-    const themeToggleClass = 'hover:bg-black/10 dark:hover:bg-white/20 p-1.5 rounded-full cursor-pointer transition-colors'
-
-    const getOffset = (section: string) => {
-        if (section === 'about') return -20
-        return -20
-    }
+    const themeToggleClass = 'hover:bg-black/10 dark:hover:bg-white/20 p-1.5 rounded-full cursor-pointer transition-colors bg-transparent border-0 text-inherit'
 
     const getNavActiveClass = (nav: string) => {
-        const baseClass = 'transition-colors capitalize cursor-pointer'
-        const activeClass = 'text-violet-700 dark:text-violet-400' // removed bold to prevent shift
-        const inactiveClass = navHoverClass
+        const baseClass = 'transition-colors cursor-pointer'
+        const activeClass = 'text-violet-700 dark:text-violet-400'
+        const inactiveClass = 'hover:text-violet-600 dark:hover:text-violet-400'
         return activeNav === nav ? `${baseClass} ${activeClass}` : `${baseClass} ${inactiveClass}`
+    }
+
+    const toggleTheme = () => {
+        setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
     }
 
     return (
@@ -149,57 +102,71 @@ export default function Header({ logo }: { logo: string }) {
             <nav className='lg:w-11/12 2xl:w-4/5 w-full md:px-6 2xl:px-0 mx-auto py-4 hidden sm:flex items-center justify-between'>
 
                 <Link href={'/'} className="transition-colors duration-300 pl-4">
-                    <span className='text-xl font-bold tracking-tighter text-violet-600 dark:text-violet-500'>AISMA</span>
+                    <span className='text-xl font-bold tracking-tighter text-violet-600 dark:text-violet-500'>{brandName}</span>
                 </Link>
 
                 <ul className='flex items-center gap-8 pr-8'>
-                    {navs.map((e, i) => (
-                        <li key={i}>
+                    {NAV_ITEMS.map((item) => (
+                        <li key={item.id}>
                             <ScrollLink
-                                className={getNavActiveClass(e)}
-                                to={e}
-                                offset={getOffset(e)}
+                                className={getNavActiveClass(item.id)}
+                                to={item.id}
+                                offset={-20}
                                 smooth={true}
                                 duration={500}
                                 isDynamic={true}
                             >
-                                {e}
+                                {item.label}
                             </ScrollLink>
                         </li>
                     ))}
                     <li>
                         <button
+                            type="button"
                             onClick={scrollToContact}
-                            className={getNavActiveClass('contact') + ' bg-transparent border-0 font-inherit text-inherit p-0'}
+                            className={`${getNavActiveClass('contact')} bg-transparent border-0 font-inherit text-inherit p-0`}
                         >
-                            contact
+                            Contact
                         </button>
                     </li>
 
                     {mounted && (
-                        <span
-                            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                            className={themeToggleClass}>
-                            {theme === 'dark' ? <FiSun /> : <FiMoon />}
-                        </span>
+                        <li>
+                            <button
+                                type="button"
+                                onClick={toggleTheme}
+                                aria-label="Toggle dark mode"
+                                className={themeToggleClass}
+                            >
+                                {isDark ? <FiSun /> : <FiMoon />}
+                            </button>
+                        </li>
                     )}
                 </ul>
             </nav>
 
             {/* Mobile nav bar */}
             <nav className='pl-6 pr-6 py-4 flex sm:hidden items-center justify-between'>
-                <span className='text-xl font-bold tracking-tighter text-violet-600 dark:text-violet-500'>AISMA</span>
+                <Link href={'/'} className="transition-colors duration-300">
+                    <span className='text-xl font-bold tracking-tighter text-violet-600 dark:text-violet-500'>{brandName}</span>
+                </Link>
 
                 <div className='flex items-center gap-2'>
                     {mounted && (
-                        <span
-                            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                            className={themeToggleClass}>
-                            {theme === 'dark' ? <FiSun /> : <FiMoon />}
-                        </span>
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            aria-label="Toggle dark mode"
+                            className={themeToggleClass}
+                        >
+                            {isDark ? <FiSun /> : <FiMoon />}
+                        </button>
                     )}
                     <button
+                        type="button"
                         onClick={() => setNavCollapse(!navCollapse)}
+                        aria-expanded={!navCollapse}
+                        aria-label="Toggle navigation menu"
                         className="border border-neutral-300 dark:border-neutral-700 bg-transparent text-neutral-800 dark:text-neutral-200 rounded-lg px-3 py-1 text-[10px] font-sans tracking-widest uppercase hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer font-bold"
                     >
                         MENU
@@ -211,28 +178,29 @@ export default function Header({ logo }: { logo: string }) {
             <div className={`sm:hidden bg-[#f5f5f5]/95 dark:bg-[#120f16]/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 transition-all duration-300 ease-in-out overflow-hidden ${!navCollapse ? 'max-h-[380px] opacity-100 border-t border-neutral-200 dark:border-neutral-800' : 'max-h-0 opacity-0 pointer-events-none'
                 }`}>
                 <div className="flex flex-col p-6 gap-4">
-                    {navs.map((e) => (
+                    {NAV_ITEMS.map((item) => (
                         <ScrollLink
-                            key={e}
+                            key={item.id}
                             className="text-neutral-800 dark:text-neutral-200 hover:text-violet-600 dark:hover:text-violet-400 font-sans tracking-widest text-[11px] font-bold transition-colors uppercase cursor-pointer py-1.5"
-                            to={e}
+                            to={item.id}
                             offset={-20}
                             smooth={true}
                             duration={500}
                             isDynamic={true}
                             onClick={() => setNavCollapse(true)}
                         >
-                            {e}
+                            {item.label}
                         </ScrollLink>
                     ))}
                     <button
+                        type="button"
                         onClick={() => {
                             setNavCollapse(true);
                             scrollToContact();
                         }}
                         className="text-neutral-800 dark:text-neutral-200 hover:text-violet-600 dark:hover:text-violet-400 font-sans tracking-widest text-[11px] font-bold transition-colors uppercase cursor-pointer py-1.5 text-left bg-transparent border-none"
                     >
-                        contact
+                        Contact
                     </button>
                 </div>
             </div>

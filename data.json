@@ -53,16 +53,16 @@
       "duration": "Sep 2024 - Dec 2024",
       "desc": [
         "GPA : 98/100",
-        "Studied Cloud Computing on AWS, Advance Python, Machine Learning, and AI & ML as part of the Studi Independent - Kampus Merdeka program by the Ministry of Education."
+        "Studied Cloud Computing on AWS, Advanced Python, Machine Learning, and AI & ML as part of the Studi Independent - Kampus Merdeka program by the Ministry of Education."
       ]
     },
     {
-      "degree": "Information System",
+      "degree": "Information Systems",
       "institute": "UPN Veteran Jawa Timur",
       "duration": "Aug 2022 - Jul 2026",
       "desc": [
         "GPA: 3.88/4.00.",
-        "Relevant courses include  Data Mining, Data Analytics, Big Data, Computational Statistics, Data Warehouse & OLAP, Machine Learning & Deep Learning, Enterprise Systems."
+        "Relevant courses include Data Mining, Data Analytics, Big Data, Computational Statistics, Data Warehouse & OLAP, Machine Learning & Deep Learning, Enterprise Systems."
       ]
     }
   ],
@@ -111,7 +111,7 @@
   "main": {
     "heroImage": "/hero-home.png",
     "name": "Aisma Nurlaili",
-    "shortDesc": "I specialize in turning data into powerful insights, creating impactful dashboards, and optimizing strategies to drive business success.",
+    "shortDesc": "Building production-ready AI applications with LLMs, Retrieval-Augmented Generation (RAG), and actionable data analytics to solve complex business problems.",
     "titles": [
       "AI Engineer",
       "Data Analyst",
@@ -175,7 +175,7 @@
         "report": "https://canva.link/1u6pbh4jdoalxcl"
       },
       "name": "Chatbot Aetheria",
-      "techstack": "Python, EC2, Application Load Balancing, Auto Scaling Group, SQL Alchemy, Qween LLM",
+      "techstack": "Python, EC2, Application Load Balancing, Auto Scaling Group, SQL Alchemy, Qwen LLM",
       "description": "AI-powered career assistant built to streamline job market preparation through automated resume creation, interview coaching, and personalized job matching. Developed with Streamlit and deployed on AWS EC2, the platform leverages language models alongside ReportLab and PyMuPDF to ingest user documents and dynamically generate optimized PDFs. The system efficiently handles multi-modal file uploads while maintaining context-aware session history for a seamless user experience."
     },
     {
@@ -391,7 +391,7 @@
         "visit": "https://www.credly.com/badges/b73011d9-8535-48d7-917a-2942ccd0e97b/linked_in_profile"
       },
       "name": "AWS Knowledge: Cloud Essentials",
-      "techstack": "Amazon Web Services (AWS), AWS Cloud, AWS Compute, AWS Databases, AWS Networking, AWS Security, AWS storage"
+      "techstack": "Amazon Web Services (AWS), AWS Cloud, AWS Compute, AWS Databases, AWS Networking, AWS Security, AWS Storage"
     },
     {
       "category": "Course",
@@ -424,7 +424,7 @@
         "visit": "https://drive.google.com/file/d/1ybBYk3oQjiQWu152cgIi9uHFC18Pyy5g/view?usp=drive_link"
       },
       "name": "Fundamental Data Science",
-      "techstack": "Data Scraping, Eksplorasi Data, Data Cleansing, Data Annotation"
+      "techstack": "Data Scraping, Data Exploration, Data Cleansing, Data Annotation"
     },
     {
       "category": "Course",
@@ -478,7 +478,7 @@
         "video": "",
         "visit": "https://www.dicoding.com/certificates/QLZ9VOL92X5D"
       },
-      "name": "Introduction Data Analysis with Python",
+      "name": "Introduction to Data Analysis with Python",
       "techstack": "Streamlit, Python, Descriptive Statistics, Data Analysis, EDA, Data Wrangling, Data Visualization"
     },
     {
@@ -522,7 +522,7 @@
         "video": "",
         "visit": "https://drive.google.com/file/d/18hihKWQA00RjqDia0nEg5NsJrCNW4c_i/view?usp=drive_link"
       },
-      "name": "Internship AI Engineer",
+      "name": "Internship AI Engineer - UPA-TIK UPN Jatim",
       "techstack": "Artificial Intelligence, Analytical Skills, Business Insights, Visualization"
     },
     {
@@ -533,7 +533,7 @@
         "video": "",
         "visit": "https://drive.google.com/file/d/1LakWuU7zD6ZjPL-j6XEwnvBKyMjGwW5W/view?usp=drive_link"
       },
-      "name": "Internship AI Engineer",
+      "name": "Internship AI Engineer - PT Minilemon Technology",
       "techstack": "Artificial Intelligence, Analytical Skills, Business Insights, Visualization"
     },
     {

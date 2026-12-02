@@ -1,7 +1,7 @@
 <!-- ![Portfolio](https://image.png) -->
 
 **Website Link:**  
-[aismanurlaili.my.id](https://www.aismanurlaili.my.id) 
+[aisma.my.id](https://www.aisma.my.id) 
 
 ## Introduction 👋
 
@@ -64,9 +64,11 @@ Here are the steps to run the portfolio locally.
 
 2. Select the repository and deploy
 
-3. Add the following environment variables in the Vercel dashboard:
+3. Add the following environment variables in the Vercel dashboard (keep `GROQ_API_KEY` and `GEMINI_API_KEY` server-only, **never** prefix them with `NEXT_PUBLIC_`):
    ```
    NEXT_PUBLIC_FIREBASE_DATABASE_URL=XXXXXXXXXX
+   GROQ_API_KEY=gsk_XXXXXXXXXX
+   GEMINI_API_KEY=AIzaXXXXXXXXXX
    ```
 4. The portfolio has been successfully deployed.
 

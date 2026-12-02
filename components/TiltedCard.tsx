@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useRef, useState, ReactNode } from 'react';
+import React, { useRef, ReactNode } from 'react';
+import Image from 'next/image';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import './TiltedCard.css';
 
@@ -42,6 +43,7 @@ export default function TiltedCard({
   displayOverlayContent = false
 }: TiltedCardProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const lastYRef = useRef(0);
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -54,8 +56,6 @@ export default function TiltedCard({
     damping: 30,
     mass: 1
   });
-
-  const [lastY, setLastY] = useState(0);
 
   function handleMouse(e: React.MouseEvent<HTMLDivElement>) {
     if (!ref.current) return;
@@ -73,15 +73,10 @@ export default function TiltedCard({
     x.set(e.clientX - rect.left);
     y.set(e.clientY - rect.top);
 
-    const velocityY = offsetY - lastY;
+    const velocityY = offsetY - lastYRef.current;
     rotateFigcaption.set(-velocityY * 0.6);
-    setLastY(offsetY);
+    lastYRef.current = offsetY;
   }
-
-  // Set opacity spring options
-  React.useEffect(() => {
-    opacity.set(0);
-  }, [opacity]);
 
   function handleMouseEnter() {
     scale.set(scaleOnHover);
@@ -122,19 +117,12 @@ export default function TiltedCard({
           scale
         }}
       >
-        <div
-          role="img"
-          aria-label={altText}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            backgroundImage: `url(${imageSrc})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center top',
-            borderRadius: '16px',
-          }}
+        <Image
+          src={imageSrc}
+          alt={altText}
+          fill
+          sizes="(max-width: 768px) 195px, 300px"
+          className="object-cover object-top rounded-[16px]"
         />
 
         {displayOverlayContent && overlayContent && (

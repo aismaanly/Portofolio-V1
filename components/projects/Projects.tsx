@@ -1,6 +1,6 @@
 'use client';
 import { project } from "@/types/main";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-scroll";
 import { motion, AnimatePresence } from "framer-motion";
 import ProjectCard from "./ProjectCard";
@@ -11,23 +11,30 @@ interface Props {
 }
 
 const Projects = ({ projectsData }: Props) => {
+    const projects = projectsData || [];
 
-    const [projects] = useState(projectsData || [])
-    const categories = [...Array.from(new Set(projects.map((s) => s.category)))]
-    const [category, setCategory] = useState(categories[0])
-    const [filteredProjects, setFilteredProjects] = useState(projects as project[])
-    const [viewAll, setViewAll] = useState(false)
-    const [selectedProject, setSelectedProject] = useState<project | null>(null)
+    const categories = useMemo(
+        () => Array.from(new Set(projects.map((s) => s.category))),
+        [projects]
+    );
+
+    const [category, setCategory] = useState(categories[0] || "");
+    const [viewAll, setViewAll] = useState(false);
+    const [selectedProject, setSelectedProject] = useState<project | null>(null);
+
+    const filteredProjects = useMemo(() => {
+        if (!category) return projects;
+        return projects.filter((p: project) => p.category.toLowerCase() === category.toLowerCase());
+    }, [projects, category]);
 
     const filterProjects = (cat: string) => {
-        setViewAll(false)
-        setCategory(cat)
-        setFilteredProjects(projects.filter((p: project) => p.category.toLowerCase() === cat.toLowerCase()));
-    }
+        setViewAll(false);
+        setCategory(cat);
+    };
 
-    useEffect(() => {
-        filterProjects(categories.includes('MERN Stack') ? "MERN Stack" : categories[0])
-    }, [])
+    const selectedIndex = selectedProject
+        ? filteredProjects.findIndex((p) => p.name === selectedProject.name)
+        : -1;
 
     return (
         <section
@@ -40,7 +47,7 @@ const Projects = ({ projectsData }: Props) => {
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-12 mb-8 md:mb-12">
 
                     {/* Left: strip + label + big heading */}
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
@@ -53,7 +60,7 @@ const Projects = ({ projectsData }: Props) => {
                                 className="block w-8 h-[2px] bg-violet-600 dark:bg-violet-400 rounded-full flex-shrink-0"
                             />
                             <span className="text-xs font-semibold tracking-[0.2em] uppercase text-violet-600 dark:text-violet-400">
-                                Project
+                                Projects
                             </span>
                         </div>
                         <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-[1.1] tracking-tight text-black dark:text-white">
@@ -65,7 +72,7 @@ const Projects = ({ projectsData }: Props) => {
                     </motion.div>
 
                     {/* Right: subtitle */}
-                    <motion.p 
+                    <motion.p
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
@@ -78,9 +85,10 @@ const Projects = ({ projectsData }: Props) => {
 
                 {/* ── Category Filter Tabs ── */}
                 <div className="flex w-full sm:inline-flex sm:w-auto items-center p-[3px] bg-violet-100/50 dark:bg-violet-900/20 border border-violet-300 dark:border-violet-700 rounded-full mb-6 overflow-x-auto max-w-full scroll-hide">
-                    {categories.map((c: string = "", i: number) => (
+                    {categories.map((c: string = "") => (
                         <button
-                            key={i}
+                            type="button"
+                            key={c}
                             onClick={() => filterProjects(c)}
                             className={`flex-1 sm:flex-initial px-5 py-1.5 text-xs font-semibold tracking-wide uppercase rounded-full whitespace-nowrap cursor-pointer transition-all duration-300 ${
                                 category.toLowerCase() === c.toLowerCase()
@@ -96,7 +104,7 @@ const Projects = ({ projectsData }: Props) => {
                 {/* ── Project Grid ── */}
                 <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-7">
                     {filteredProjects.slice(0, viewAll ? filteredProjects.length : 6).map((p: project, i: number) => (
-                        <ProjectCard key={i} {...p} onClick={() => setSelectedProject(p)} />
+                        <ProjectCard key={`${category}-${p.name}-${i}`} {...p} onClick={() => setSelectedProject(p)} />
                     ))}
                 </div>
 
@@ -117,20 +125,18 @@ const Projects = ({ projectsData }: Props) => {
                         project={selectedProject}
                         onClose={() => setSelectedProject(null)}
                         onPrev={() => {
-                            const currentIndex = filteredProjects.findIndex(p => p.name === selectedProject.name);
-                            if (currentIndex !== -1) {
-                                const prevIndex = (currentIndex - 1 + filteredProjects.length) % filteredProjects.length;
+                            if (selectedIndex !== -1) {
+                                const prevIndex = (selectedIndex - 1 + filteredProjects.length) % filteredProjects.length;
                                 setSelectedProject(filteredProjects[prevIndex]);
                             }
                         }}
                         onNext={() => {
-                            const currentIndex = filteredProjects.findIndex(p => p.name === selectedProject.name);
-                            if (currentIndex !== -1) {
-                                const nextIndex = (currentIndex + 1) % filteredProjects.length;
+                            if (selectedIndex !== -1) {
+                                const nextIndex = (selectedIndex + 1) % filteredProjects.length;
                                 setSelectedProject(filteredProjects[nextIndex]);
                             }
                         }}
-                        currentIndex={filteredProjects.findIndex(p => p.name === selectedProject.name)}
+                        currentIndex={selectedIndex}
                         totalProjects={filteredProjects.length}
                     />
                 )}
@@ -141,15 +147,14 @@ const Projects = ({ projectsData }: Props) => {
 
 export default Projects
 
-type MouseEventHandler = (event: React.MouseEvent<HTMLButtonElement>) => void;
-
-export const ViewAll = ({ handleClick, title, scrollTo }: { handleClick: MouseEventHandler, title: string, scrollTo: string }) => {
+export const ViewAll = ({ handleClick, title, scrollTo }: { handleClick: () => void, title: string, scrollTo: string }) => {
     return (
         <div className="flex justify-center mt-10">
             {title === 'View All' ? (
                 <button
+                    type="button"
                     onClick={handleClick}
-                    className="px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold tracking-wide transition-all duration-200 shadow-md hover:shadow-lg animate-bounce"
+                    className="px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 hover:-translate-y-0.5 text-white text-sm font-semibold tracking-wide transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer"
                 >
                     {title}
                 </button>
@@ -160,8 +165,7 @@ export const ViewAll = ({ handleClick, title, scrollTo }: { handleClick: MouseEv
                     offset={-60}
                     smooth={true}
                     duration={500}
-                    // @ts-ignore
-                    onClick={() => handleClick()}
+                    onClick={handleClick}
                 >{title}</Link>
             )}
         </div>

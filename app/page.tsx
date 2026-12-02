@@ -1,26 +1,32 @@
-import { FaNodeJs } from "react-icons/fa"
 import HomePage from "./HomePage"
+import fallbackData from "@/data.json"
+import type { data } from "@/types/main"
 
-async function getData() {
-  const DB_URL = process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL + '/.json'
-  const res = await fetch(DB_URL, { cache: 'no-store' })
-  const data = res.json()
-  return data
+async function getData(): Promise<data> {
+  const baseUrl = process.env.NEXT_PUBLIC_FIREBASE_DATABASE_URL
+  if (!baseUrl) {
+    return fallbackData as data
+  }
+
+  try {
+    const dbUrl = `${baseUrl.replace(/\/$/, '')}/.json`
+    const res = await fetch(dbUrl, { next: { revalidate: 3600 } })
+    if (!res.ok) {
+      return fallbackData as data
+    }
+    const parsed = await res.json()
+    if (parsed && typeof parsed === 'object' && 'main' in parsed && parsed.main) {
+      return parsed as data
+    }
+  } catch {
+    // Fall back to bundled local data when Firebase is unreachable
+  }
+
+  return fallbackData as data
 }
 
 export default async function page() {
-  const data = await getData()
+  const portfolioData = await getData()
 
-  return (
-    <>
-      {data ?
-        <HomePage data={data} />
-        :
-        <div className='h-screen w-screen flex flex-col items-center justify-center gap-5 text-violet-600 fixed z-30 bg-gray-100 dark:bg-grey-900'>
-          <FaNodeJs size={100} className='animate-pulse' />
-          <p className='animate-pulse text-xl'>Loading...</p>
-        </div>
-      }
-    </>
-  )
+  return <HomePage data={portfolioData} />
 }

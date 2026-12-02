@@ -1,6 +1,6 @@
 'use client';
 import { volunteer, experience, education } from "@/types/main"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Link } from "react-scroll"
 import { motion } from "framer-motion"
 import ExperienceCard from "./ExperienceCard"
@@ -16,9 +16,9 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
     const [show, setShow] = useState("Experience")
     const [viewAll, setViewAll] = useState(false)
 
-    const experiences = [...(experienceData || [])].reverse() as experience[]
-    const volunteers = [...(volunteerData || [])].reverse() as volunteer[]
-    const educations = [...(educationData || [])].reverse() as education[]
+    const experiences = useMemo(() => [...(experienceData || [])].reverse(), [experienceData]);
+    const volunteers = useMemo(() => [...(volunteerData || [])].reverse(), [volunteerData]);
+    const educations = useMemo(() => [...(educationData || [])].reverse(), [educationData]);
 
     const activeList = show === "Experience" ? experiences : show === "Volunteer" ? volunteers : educations
 
@@ -33,7 +33,7 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
                 <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-12 mb-8 md:mb-12">
 
                     {/* Left: strip + label + big heading */}
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
@@ -58,7 +58,7 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
                     </motion.div>
 
                     {/* Right: subtitle */}
-                    <motion.p 
+                    <motion.p
                         initial={{ opacity: 0, filter: "blur(12px)", y: 18 }}
                         whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
                         viewport={{ once: true, margin: "-60px" }}
@@ -71,9 +71,10 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
 
                 {/* ── Toggle tabs ── */}
                 <div className="flex w-full sm:inline-flex sm:w-auto items-center p-[3px] bg-violet-100/50 dark:bg-violet-900/20 border border-violet-300 dark:border-violet-700 rounded-full mb-6 overflow-x-auto max-w-full scroll-hide">
-                    {['Experience', 'Education', 'Volunteer'].map((e, i) => (
+                    {['Experience', 'Education', 'Volunteer'].map((e) => (
                         <button
-                            key={i}
+                            type="button"
+                            key={e}
                             onClick={() => { setShow(e); setViewAll(false); }}
                             className={`flex-1 sm:flex-initial px-5 py-1.5 text-xs font-semibold tracking-wide uppercase rounded-full whitespace-nowrap cursor-pointer transition-all duration-300 ${show === e
                                     ? "bg-violet-600 text-white shadow-md"
@@ -91,10 +92,23 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
                     <div className="absolute left-4 md:left-1/2 top-0 bottom-0 w-0.5 bg-black/10 dark:bg-white/[0.09] md:-translate-x-[1px]" />
 
                     <div className="flex flex-col gap-6 md:gap-10">
-                        {activeList.slice(0, viewAll ? activeList.length : 2).map((e, i) => (
-                            // @ts-ignore
-                            <ExperienceCard key={i} {...e} index={i} isVolunteer={show === 'Volunteer'} isEducation={show === 'Education'} />
-                        ))}
+                        {activeList.slice(0, viewAll ? activeList.length : 2).map((item, i) => {
+                            const org = 'company' in item ? item.company : item.institute;
+                            return (
+                                <ExperienceCard
+                                    key={`${show}-${org}-${item.duration || ''}-${i}`}
+                                    company={'company' in item ? item.company : undefined}
+                                    position={'position' in item ? item.position : undefined}
+                                    degree={'degree' in item ? item.degree : undefined}
+                                    institute={'institute' in item ? item.institute : undefined}
+                                    duration={item.duration}
+                                    desc={item.desc}
+                                    index={i}
+                                    isVolunteer={show === 'Volunteer'}
+                                    isEducation={show === 'Education'}
+                                />
+                            );
+                        })}
                     </div>
                 </div>
 
@@ -114,8 +128,9 @@ const Experiences = ({ experienceData, volunteerData, educationData }: Props) =>
                             </Link>
                         ) : (
                             <button
+                                type="button"
                                 onClick={() => setViewAll(true)}
-                                className="px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold tracking-wide transition-all duration-200 shadow-md hover:shadow-lg animate-bounce"
+                                className="px-6 py-2.5 rounded-full bg-violet-600 hover:bg-violet-700 hover:-translate-y-0.5 text-white text-sm font-semibold tracking-wide transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer"
                             >
                                 View All
                             </button>

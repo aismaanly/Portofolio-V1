@@ -12,6 +12,17 @@ html {
   scroll-behavior: smooth !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* ── Global Scrollbar (seamless) ── */
 ::-webkit-scrollbar {
   width: 5px;
@@ -64,9 +75,9 @@ html {
   /* No box-shadow — bg colors match hero exactly, no line needed */
   box-shadow: none;
   
-  /* Centering on a single viewport height screen */
-  height: 100vh;
-  max-height: 100vh;
+  /* Centering on a single viewport height screen without clipping shorter viewports */
+  min-height: 100vh;
+  height: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -127,14 +138,15 @@ html {
 }
 
 .about-stats {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr 1fr;
-  gap: clamp(20px, 3vw, 40px);
-  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 32px;
 }
 
 .about-buttons {
-  align-self: flex-end;
+  align-self: center;
 }
 
 .stat-item {
@@ -144,8 +156,9 @@ html {
 }
 
 .stat-number {
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 700;
+  line-height: 1.05;
   margin-bottom: 4px;
   letter-spacing: -0.02em;
   background: linear-gradient(180deg, #111111 40%, rgba(0, 0, 0, 0.5) 100%);
@@ -160,10 +173,11 @@ html {
 }
 
 .stat-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 400;
   color: rgba(0, 0, 0, 0.6);
   line-height: 1.4;
+  white-space: nowrap;
 }
 
 .dark .stat-label {
@@ -219,18 +233,22 @@ html {
   }
 
   .about-content {
-    gap: 12px;
+    min-height: auto;
+    gap: 28px;
   }
 
   .about-stats {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    align-items: start;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
   }
-  
-  .about-buttons {
-    grid-column: 1 / -1;
-    justify-self: center;
+
+  .about-stat-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
 
   .stat-item {

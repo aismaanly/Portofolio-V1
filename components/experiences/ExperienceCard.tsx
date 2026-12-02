@@ -1,7 +1,6 @@
 'use client';
 import { MdWork, MdGroups, MdSchool } from 'react-icons/md'
 import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
 
 interface ExperienceProps {
     index: number;
@@ -20,11 +19,6 @@ const ExperienceCard = ({ index, company, position, degree, institute, duration,
     const displayPosition = isEducation ? degree : position;
     const displayCompany = isEducation ? institute : company;
 
-    const [ref, inView] = useInView({
-        threshold: 0.2,
-        triggerOnce: true
-    });
-
     const isLeft = index % 2 === 0;
 
     const cardVariants = {
@@ -37,7 +31,7 @@ const ExperienceCard = ({ index, company, position, degree, institute, duration,
 
             {/* Timeline dot — absolutely centered on the vertical line */}
             <div className="absolute left-4 md:left-1/2 top-0 z-10 -translate-x-1/2">
-                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-950 ring-8 ring-[#f5f5f5] dark:ring-[#120f16] border border-violet-200 dark:border-violet-700">
+                <span className="flex items-center justify-center w-8 h-8 rounded-full bg-violet-100 dark:bg-[#2a213d] ring-8 ring-[#f5f5f5] dark:ring-[#120f16] border border-violet-200 dark:border-violet-700">
                     {isEducation ? (
                         <MdSchool className="text-sm text-violet-600 dark:text-violet-600" />
                     ) : isVolunteer ? (
@@ -50,10 +44,10 @@ const ExperienceCard = ({ index, company, position, degree, institute, duration,
 
             {/* Card */}
             <motion.div
-                ref={ref}
                 variants={cardVariants}
                 initial="hidden"
-                animate={inView ? 'visible' : 'hidden'}
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
                 whileHover={{ y: -4, transition: { duration: 0.2, ease: "easeOut" } }}
                 className={`w-[calc(100%-3rem)] md:w-[calc(50%-2.5rem)] p-5 md:p-6 rounded-2xl border border-black/20 dark:border-white/20
                     bg-white/80 dark:bg-[#201a2e]/80 backdrop-blur-sm
@@ -81,7 +75,7 @@ const ExperienceCard = ({ index, company, position, degree, institute, duration,
                 {desc && desc.length > 0 && (
                     <ul className="space-y-1.5">
                         {desc.map((d, i) => (
-                            <li key={i} className="text-sm text-black/65 dark:text-white/60 flex items-start gap-2">
+                            <li key={i} className="text-sm text-black/70 dark:text-white/60 flex items-start gap-2">
                                 <span className="mt-[7px] w-1 h-1 rounded-full bg-violet-500 flex-shrink-0" />
                                 {d}
                             </li>

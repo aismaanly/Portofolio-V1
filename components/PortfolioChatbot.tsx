@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MdChatBubbleOutline, MdClose, MdRefresh, MdSend } from 'react-icons/md';
+import { MdClose, MdRefresh, MdSend } from 'react-icons/md';
 
 interface ChatMessage {
     role: 'user' | 'assistant';
@@ -11,7 +11,6 @@ interface ChatMessage {
 
 const SESSION_STORAGE_KEY = 'aisma_portfolio_chat_v1';
 const QUOTA_STORAGE_KEY = 'aisma_portfolio_chat_quota_v1';
-const GREETING_BUBBLE_DISMISSED_KEY = 'aisma_portfolio_chat_bubble_dismissed_v1';
 const MAX_SESSION_QUESTIONS = 10;
 const QUOTA_WINDOW_MS = 60 * 60 * 1000;
 
@@ -254,7 +253,6 @@ export default function PortfolioChatbot({ isOpen: controlledIsOpen, onOpenChang
     const [remaining, setRemaining] = useState<number>(MAX_SESSION_QUESTIONS);
     const [resetAt, setResetAt] = useState<number | null>(null);
     const [nowTs, setNowTs] = useState<number>(() => Date.now());
-    const [showBubble, setShowBubble] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const dialogRef = useRef<HTMLDivElement>(null);
@@ -334,39 +332,6 @@ export default function PortfolioChatbot({ isOpen: controlledIsOpen, onOpenChang
     const minutesLeft = resetAt ? Math.max(1, Math.ceil((resetAt - nowTs) / 60000)) : 60;
     const resetLabel = minutesLeft >= 60 ? '1h' : `${minutesLeft}m`;
     const resetLongLabel = minutesLeft >= 60 ? '1 hour' : `${minutesLeft} min`;
-
-    const dismissBubble = () => {
-        setShowBubble(false);
-        try {
-            sessionStorage.setItem(GREETING_BUBBLE_DISMISSED_KEY, '1');
-        } catch {
-            // Ignore sessionStorage errors
-        }
-    };
-
-    // Show floating greeting bubble gently after load if not dismissed in this session
-    useEffect(() => {
-        try {
-            if (sessionStorage.getItem(GREETING_BUBBLE_DISMISSED_KEY) === '1') {
-                return;
-            }
-        } catch {
-            // Ignore sessionStorage errors
-        }
-
-        const timer = setTimeout(() => {
-            setShowBubble(true);
-        }, 1800);
-
-        return () => clearTimeout(timer);
-    }, []);
-
-    // Automatically hide & dismiss floating bubble once chatbot is opened
-    useEffect(() => {
-        if (isOpen) {
-            dismissBubble();
-        }
-    }, [isOpen]);
 
     // Persist session-only chat history
     useEffect(() => {
@@ -503,7 +468,7 @@ export default function PortfolioChatbot({ isOpen: controlledIsOpen, onOpenChang
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 16, scale: 0.96 }}
                         transition={{ duration: 0.22, ease: 'easeOut' }}
-                        className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[370px] h-[480px] max-h-[72vh] rounded-2xl bg-[#f5f5f5] dark:bg-[#1a1523] border border-black/10 dark:border-violet-500/60 shadow-2xl dark:shadow-[0_16px_44px_-8px_rgba(124,58,237,0.5),0_0_0_1px_rgba(139,92,246,0.35)] flex flex-col overflow-hidden"
+                        className="fixed bottom-6 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[370px] h-[480px] max-h-[78vh] rounded-2xl bg-[#f5f5f5] dark:bg-[#1a1523] border border-black/10 dark:border-violet-500/60 shadow-2xl dark:shadow-[0_16px_44px_-8px_rgba(124,58,237,0.5),0_0_0_1px_rgba(139,92,246,0.35)] flex flex-col overflow-hidden"
                     >
                         {/* Header */}
                         <div className="flex items-center justify-between px-4 py-3 border-b border-black/10 dark:border-violet-500/20 bg-white/80 dark:bg-[#120f16]/90 backdrop-blur-sm">
@@ -657,58 +622,27 @@ export default function PortfolioChatbot({ isOpen: controlledIsOpen, onOpenChang
                 )}
             </AnimatePresence>
 
-            {/* Floating Greeting Bubble above Toggle Button */}
-            <AnimatePresence>
-                {showBubble && !isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 12, scale: 0.92 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.94 }}
-                        transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-                        className="fixed bottom-[88px] right-6 z-40"
-                    >
-                        <button
-                            type="button"
-                            onClick={() => setIsOpen(true)}
-                            className="relative flex items-center px-3.5 py-2 rounded-2xl bg-white dark:bg-[#241e33] text-black dark:text-white border border-black/10 dark:border-violet-500/50 shadow-lg dark:shadow-[0_10px_28px_-6px_rgba(124,58,237,0.45)] hover:-translate-y-0.5 hover:text-violet-600 dark:hover:text-violet-300 transition-all duration-200 cursor-pointer"
-                        >
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap">
-                                <span>Hi! Ask me anything</span>
-                                <motion.span
-                                    animate={{ rotate: [0, 14, -6, 12, 0] }}
-                                    transition={{
-                                        duration: 1.3,
-                                        repeat: Infinity,
-                                        repeatDelay: 3.5,
-                                        ease: 'easeInOut',
-                                    }}
-                                    className="inline-block origin-[70%_70%]"
-                                    aria-hidden="true"
-                                >
-                                    👋
-                                </motion.span>
-                            </span>
-                            {/* Tail pointing down toward chatbot icon */}
-                            <span
-                                aria-hidden="true"
-                                className="absolute -bottom-1.5 right-[22px] w-3 h-3 rotate-45 bg-white dark:bg-[#241e33] border-r border-b border-black/10 dark:border-violet-500/50"
-                            />
-                        </button>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Floating Toggle Button */}
-            <button
-                ref={toggleButtonRef}
-                type="button"
-                onClick={() => setIsOpen((prev) => !prev)}
-                aria-label={isOpen ? 'Close portfolio assistant' : 'Open portfolio assistant'}
-                aria-expanded={isOpen}
-                className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-500/30 border border-violet-500 flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-            >
-                {isOpen ? <MdClose size={24} /> : <MdChatBubbleOutline size={24} />}
-            </button>
+            {/* Floating Toggle Pill Button (hidden when chat is open since header has X) */}
+            {!isOpen && (
+                <button
+                    ref={toggleButtonRef}
+                    type="button"
+                    onClick={() => setIsOpen(true)}
+                    aria-label="Open portfolio assistant"
+                    aria-expanded={false}
+                    className="fixed bottom-6 right-6 z-50 h-12 rounded-full bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 border border-violet-500 flex items-center justify-center gap-2.5 pl-2 pr-4 active:opacity-90 transition-colors duration-200 cursor-pointer"
+                >
+                    <span className="w-8 h-8 rounded-full overflow-hidden bg-white ring-2 ring-white/90 flex items-center justify-center shrink-0">
+                        <img
+                            src="/favicon.ico"
+                            alt=""
+                            aria-hidden="true"
+                            className="w-full h-full object-cover block"
+                        />
+                    </span>
+                    <span className="text-xs font-semibold whitespace-nowrap">Ask AI</span>
+                </button>
+            )}
         </>
     );
 }

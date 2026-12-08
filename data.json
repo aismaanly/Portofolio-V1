@@ -106,6 +106,16 @@
         "Built an automated document ingestion pipeline using Docling OCR, hierarchical chapter-based chunking, and metadata versioning to transform complex academic regulations into structured knowledge for RAG.",
         "Evaluated RAG performance across six benchmark scenarios using RAGAS and LLM-as-a-Judge, achieving 89.58% Context Recall and 80.93% Context Precision."
       ]
+    },
+    {
+      "company": "Ayam Bakar Pak D",
+      "position": "AI Engineer",
+      "duration": "Jul 2026 - Present",
+      "desc": [
+        "Engineered a role-aware LLM assistant in Laravel with live MySQL context injection and chat memory, giving KOLs and brands instant campaign insights and workflow navigation.",
+        "Engineered a multi-tenant RAG AI assistant using FastAPI, FAISS, and multilingual embeddings with prompt guardrails and quota enforcement to automate sales and client support.",
+        "Engineered a multi-unit fleet tracking, warehouse, and POS platform with Go, PostGIS, Redis, WebSockets, and Next.js to unify real-time dispatch and field sales."
+      ]
     }
   ],
   "main": {

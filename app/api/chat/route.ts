@@ -91,7 +91,7 @@ async function getPortfolioData(): Promise<data> {
 
   try {
     const dbUrl = `${baseUrl.replace(/\/$/, '')}/.json`;
-    const res = await fetch(dbUrl, { next: { revalidate: 3600 } });
+    const res = await fetch(dbUrl, { next: { revalidate: 60 } });
     if (!res.ok) return fallbackData as data;
     const parsed = await res.json();
     if (parsed && typeof parsed === 'object' && 'main' in parsed && parsed.main) {

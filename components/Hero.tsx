@@ -124,6 +124,41 @@ const Hero = ({ mainData, visible = true, startAnimation = true }: HeroProps) =>
                             <IoIosArrowForward className='group-hover:translate-x-1 transition-transform' />
                         </ScrollLink>
                     </motion.div>
+
+                    {/* Scroll Indicator - inline after buttons on mobile, pinned bottom on desktop */}
+                    <div className="pointer-events-none mt-2 md:mt-0 md:absolute md:inset-x-0 md:bottom-7 z-20 flex justify-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={startAnimation ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                            transition={{ duration: 0.8, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                            className="pointer-events-auto"
+                        >
+                            <ScrollLink
+                                to="about"
+                                offset={-60}
+                                smooth={true}
+                                duration={500}
+                                aria-label="Scroll down to About section"
+                                className="group flex flex-col items-center gap-1.5 cursor-pointer select-none text-black/50 dark:text-white/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                            >
+                                <span className="text-[11px] md:text-xs font-medium uppercase tracking-[0.25em] pl-[0.25em]">
+                                    Scroll
+                                </span>
+                                <motion.svg
+                                    animate={{ y: [0, 5, 0] }}
+                                    transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                </motion.svg>
+                            </ScrollLink>
+                        </motion.div>
+                    </div>
                 </div>
 
                 {/* Image Column */}
@@ -149,41 +184,6 @@ const Hero = ({ mainData, visible = true, startAnimation = true }: HeroProps) =>
                         />
                     </motion.div>
                 </div>
-            </div>
-
-            {/* Bottom Scroll Indicator */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-5 md:bottom-7 z-20 flex justify-center">
-                <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={startAnimation ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                    transition={{ duration: 0.8, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-auto"
-                >
-                    <ScrollLink
-                        to="about"
-                        offset={-60}
-                        smooth={true}
-                        duration={500}
-                        aria-label="Scroll down to About section"
-                        className="group flex flex-col items-center gap-1.5 cursor-pointer select-none text-black/50 dark:text-white/50 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
-                    >
-                        <span className="text-[11px] md:text-xs font-medium uppercase tracking-[0.25em] pl-[0.25em]">
-                            Scroll
-                        </span>
-                        <motion.svg
-                            animate={{ y: [0, 5, 0] }}
-                            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                        >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </motion.svg>
-                    </ScrollLink>
-                </motion.div>
             </div>
         </section>
     );
